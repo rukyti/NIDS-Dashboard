@@ -58,21 +58,21 @@ Library versions will be pinned in `requirements.txt` once development starts.
 The system has three parts that share saved artefacts but run separately: offline model training, the replay console, and the experimental evaluation.
 
 ```mermaid
-%%{init: {"theme": "default", "flowchart": {"curve": "step", "nodeSpacing": 40, "rankSpacing": 45, "wrappingWidth": 320}, "themeVariables": {"edgeLabelBackground": "#f8fafc", "lineColor": "#475569"}}}%%
+%%{init: {"theme": "default", "flowchart": {"curve": "step", "nodeSpacing": 40, "rankSpacing": 45, "wrappingWidth": 320, "htmlLabels": false, "padding": 20}, "themeVariables": {"edgeLabelBackground": "#f8fafc", "lineColor": "#475569"}, "htmlLabels": false}}%%
 flowchart TB
     subgraph ARCH["System architecture"]
         direction TB
-        DATA["<b>UNSW-NB15 dataset</b><br/><span style='font-size:13px'>recorded traffic, held locally</span>"]
-        SPLIT["<b>Data partition</b><br/><span style='font-size:13px'>training | held-out test</span>"]
+        DATA["UNSW-NB15 dataset<br/>recorded traffic, held locally"]
+        SPLIT["Data partition<br/>training | held-out test"]
 
         subgraph OFF["Offline training"]
             direction TB
-            TRAIN["<b>Model training</b><br/><span style='font-size:13px'>preprocessing fitted on<br/>training data only</span>"]
+            TRAIN["Model training<br/>preprocessing fitted on<br/>training data only"]
             subgraph ART["Saved artefacts"]
                 direction TB
-                PIPE["<b>Fitted preprocessing</b>"]
-                RF["<b>Random Forest</b><br/><span style='font-size:13px'>primary classifier</span>"]
-                LR["<b>Logistic Regression</b><br/><span style='font-size:13px'>baseline</span>"]
+                PIPE["Fitted preprocessing"]
+                RF["Random Forest<br/>primary classifier"]
+                LR["Logistic Regression<br/>baseline"]
                 %% Invisible links (~~~) only steer the layout
                 PIPE ~~~ RF ~~~ LR
             end
@@ -81,19 +81,19 @@ flowchart TB
 
         subgraph MON["Simulated monitoring"]
             direction TB
-            REPLAY["<b>Replay engine</b><br/><span style='font-size:13px'>fitted preprocessing<br/>+ Random Forest<br/>detection · alerts</span>"]
-            DASH["<b>Streamlit dashboard</b><br/><span style='font-size:13px'>traffic · alerts · explanations</span>"]
+            REPLAY["Replay engine<br/>fitted preprocessing<br/>+ Random Forest<br/>detection · alerts"]
+            DASH["Streamlit dashboard<br/>traffic · alerts · explanations"]
             REPLAY -- "PREDICTIONS, ALERTS" --> DASH
         end
 
         subgraph EXP["Independent experiments"]
             direction TB
-            EVAL["<b>Experimental framework</b><br/><span style='font-size:13px'>both classifiers +<br/>fitted preprocessing</span>"]
-            RES["<b>Results</b><br/><span style='font-size:13px'>for statistical analysis</span>"]
+            EVAL["Experimental framework<br/>both classifiers +<br/>fitted preprocessing"]
+            RES["Results<br/>for statistical analysis"]
             EVAL -- WRITE --> RES
         end
 
-        XAI["<b>Explanation component</b><br/><span style='font-size:13px'>SHAP · LIME, shared<br/>fitted preprocessing<br/>+ Random Forest</span>"]
+        XAI["Explanation component<br/>SHAP · LIME, shared<br/>fitted preprocessing<br/>+ Random Forest"]
 
         DATA --> SPLIT
         SPLIT -- TRAINING DATA --> OFF
@@ -122,24 +122,24 @@ flowchart TB
 ## System workflow
 
 ```mermaid
-%%{init: {"flowchart": {"curve": "step", "nodeSpacing": 40, "rankSpacing": 45, "wrappingWidth": 320}, "themeVariables": {"edgeLabelBackground": "#f8fafc", "lineColor": "#475569"}}}%%
+%%{init: {"flowchart": {"curve": "step", "nodeSpacing": 40, "rankSpacing": 45, "wrappingWidth": 320, "htmlLabels": false, "padding": 20}, "themeVariables": {"edgeLabelBackground": "#f8fafc", "lineColor": "#475569"}, "htmlLabels": false}}%%
 flowchart TB
     subgraph FLOW["System workflow"]
         direction TB
         subgraph OFF["Offline"]
             direction LR
-            LOAD["<b>Prepare data</b><br/><small>load · validate · split</small>"]
-            PRE["<b>Fit preprocessing</b><br/><small>training data only</small>"]
-            FIT["<b>Train models</b><br/><small>Logistic Regression baseline · Random Forest</small>"]
+            LOAD["Prepare data<br/>load · validate · split"]
+            PRE["Fit preprocessing<br/>training data only"]
+            FIT["Train models<br/>Logistic Regression baseline<br/>Random Forest"]
             LOAD --> PRE --> FIT
         end
         subgraph RUN["Simulated monitoring"]
             direction LR
-            REP["<b>Replay traffic</b><br/><small>continuous · adjustable speed</small>"]
-            TRF["<b>Transform record</b><br/><small>reused fitted preprocessing</small>"]
-            DET["<b>Random Forest</b><br/><small>predicts class</small>"]
+            REP["Replay traffic<br/>continuous · adjustable speed"]
+            TRF["Transform record<br/>reused fitted preprocessing"]
+            DET["Random Forest<br/>predicts class"]
             DEC{"Malicious?"}
-            ALERT["<b>Create and store alert</b>"]
+            ALERT["Create and store alert"]
             REP --> TRF --> DET --> DEC
             DEC -- YES --> ALERT
             ALERT -- NEXT RECORD --> REP
@@ -147,9 +147,9 @@ flowchart TB
         end
         subgraph INS["Alert inspection, independent of replay"]
             direction LR
-            SEL["<b>Analyst selects alert</b><br/><small>from dashboard alert list</small>"]
-            EXP["<b>Generate explanations</b><br/><small>SHAP · LIME</small>"]
-            SHOW["<b>Display in dashboard</b><br/><small>side by side</small>"]
+            SEL["Analyst selects alert<br/>from dashboard alert list"]
+            EXP["Generate explanations<br/>SHAP · LIME"]
+            SHOW["Display in dashboard<br/>side by side"]
             SEL --> EXP --> SHOW
         end
         OFF -- "FITTED PREPROCESSING + RANDOM FOREST" --> RUN
@@ -173,17 +173,17 @@ Preprocessing and tuning will use training data (and validation data where appro
 ## Experimental evaluation
 
 ```mermaid
-%%{init: {"flowchart": {"curve": "step", "nodeSpacing": 40, "rankSpacing": 45, "wrappingWidth": 320}, "themeVariables": {"edgeLabelBackground": "#f8fafc", "lineColor": "#475569"}}}%%
+%%{init: {"flowchart": {"curve": "step", "nodeSpacing": 40, "rankSpacing": 45, "wrappingWidth": 320, "htmlLabels": false, "padding": 20}, "themeVariables": {"edgeLabelBackground": "#f8fafc", "lineColor": "#475569"}, "htmlLabels": false}}%%
 flowchart TB
     subgraph EVAL["Evaluation framework"]
         direction TB
-        TEST["<b>Held-out test data</b><br/><small>never used for training or tuning</small>"]
-        A["<b>Classifier performance</b><br/><small>Logistic Regression vs Random Forest<br/>F1-score</small>"]
-        S["<b>Shared XAI sample</b><br/><small>1,000–2,000 records (proposed)<br/>SHAP and LIME explain the same Random Forest predictions</small>"]
-        B["<b>Feature agreement</b><br/><small>SHAP vs LIME<br/>top-five Jaccard · Spearman · Kendall's tau</small>"]
-        C["<b>Explanation stability</b><br/><small>valid perturbations, predicted class unchanged<br/>before/after top-five Jaccard<br/>excluded samples counted</small>"]
-        D["<b>Computational efficiency</b><br/><small>generation time<br/>same records, model and hardware</small>"]
-        RES["<b>Results</b><br/><small>for statistical analysis</small>"]
+        TEST["Held-out test data<br/>never used for training<br/>or tuning"]
+        A["Classifier performance<br/>Logistic Regression<br/>vs Random Forest<br/>F1-score"]
+        S["Shared XAI sample<br/>1,000–2,000 records (proposed)<br/>SHAP and LIME explain<br/>the same Random Forest<br/>predictions"]
+        B["Feature agreement<br/>SHAP vs LIME<br/>top-five Jaccard<br/>Spearman · Kendall's tau"]
+        C["Explanation stability<br/>valid perturbations<br/>predicted class unchanged<br/>before/after top-five Jaccard<br/>excluded samples counted"]
+        D["Computational efficiency<br/>generation time<br/>same records, model<br/>and hardware"]
+        RES["Results<br/>for statistical analysis"]
         TEST -- FULL TEST SET --> A
         TEST -- SAMPLE --> S
         S --> B
