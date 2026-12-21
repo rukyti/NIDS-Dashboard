@@ -145,4 +145,3 @@ The initial search used publisher pages, scholarly indexes and preprint records,
 
 Before fixing the methodology, the remaining priorities are feature mapping and output alignment, valid perturbation rules, randomness control, sample selection and timing boundaries. The literature and any subsequent pilot results will inform these decisions.
 
-This draft was prepared with AI assistance and requires personal review of the papers, particularly their methods and findings, before use in the assessed report. AI assistance should be recorded in `AI_USAGE.md`.
