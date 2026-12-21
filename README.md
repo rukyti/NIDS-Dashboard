@@ -58,51 +58,52 @@ Library versions will be pinned in `requirements.txt` once development starts.
 The system has three parts that share saved artefacts but run separately: offline model training, the replay console, and the experimental evaluation.
 
 ```mermaid
-%%{init: {"flowchart": {"curve": "step", "nodeSpacing": 40, "rankSpacing": 45, "wrappingWidth": 320}, "themeVariables": {"edgeLabelBackground": "#f8fafc", "lineColor": "#475569"}}}%%
+%%{init: {"theme": "default", "flowchart": {"curve": "step", "nodeSpacing": 40, "rankSpacing": 45, "wrappingWidth": 320}, "themeVariables": {"edgeLabelBackground": "#f8fafc", "lineColor": "#475569"}}}%%
 flowchart TB
     subgraph ARCH["System architecture"]
         direction TB
-        DATA["<b>UNSW-NB15 dataset</b><br/><small>recorded traffic, held locally</small>"]
-        SPLIT["<b>Data partition</b><br/><small>training data | held-out test data</small>"]
+        DATA["<b>UNSW-NB15 dataset</b><br/><span style='font-size:13px'>recorded traffic, held locally</span>"]
+        SPLIT["<b>Data partition</b><br/><span style='font-size:13px'>training | held-out test</span>"]
 
         subgraph OFF["Offline training"]
             direction TB
-            TRAIN["<b>Model training</b><br/><small>preprocessing fitted on training data only</small>"]
+            TRAIN["<b>Model training</b><br/><span style='font-size:13px'>preprocessing fitted on<br/>training data only</span>"]
             subgraph ART["Saved artefacts"]
-                direction LR
+                direction TB
                 PIPE["<b>Fitted preprocessing</b>"]
-                RF["<b>Random Forest</b><br/><small>primary classifier</small>"]
-                LR["<b>Logistic Regression</b><br/><small>baseline</small>"]
+                RF["<b>Random Forest</b><br/><span style='font-size:13px'>primary classifier</span>"]
+                LR["<b>Logistic Regression</b><br/><span style='font-size:13px'>baseline</span>"]
+                %% Invisible links (~~~) only steer the layout
+                PIPE ~~~ RF ~~~ LR
             end
             TRAIN --> ART
         end
 
-        subgraph ROW[" "]
-            direction LR
-            subgraph MON["Simulated monitoring"]
-                direction TB
-                REPLAY["<b>Replay engine</b><br/><small>fitted preprocessing + Random Forest<br/>detection · alerts</small>"]
-                DASH["<b>Streamlit dashboard</b><br/><small>traffic · alerts · explanations</small>"]
-                REPLAY -- PREDICTIONS, ALERTS --> DASH
-            end
-
-            XAI["<b>Explanation component</b><br/><small>SHAP · LIME, shared<br/>fitted preprocessing + Random Forest</small>"]
-
-            subgraph EXP["Independent experiments"]
-                direction TB
-                EVAL["<b>Experimental framework</b><br/><small>both classifiers + fitted preprocessing</small>"]
-                RES["<b>Results</b><br/><small>for statistical analysis</small>"]
-                EVAL -- WRITE --> RES
-            end
+        subgraph MON["Simulated monitoring"]
+            direction TB
+            REPLAY["<b>Replay engine</b><br/><span style='font-size:13px'>fitted preprocessing<br/>+ Random Forest<br/>detection · alerts</span>"]
+            DASH["<b>Streamlit dashboard</b><br/><span style='font-size:13px'>traffic · alerts · explanations</span>"]
+            REPLAY -- "PREDICTIONS, ALERTS" --> DASH
         end
 
+        subgraph EXP["Independent experiments"]
+            direction TB
+            EVAL["<b>Experimental framework</b><br/><span style='font-size:13px'>both classifiers +<br/>fitted preprocessing</span>"]
+            RES["<b>Results</b><br/><span style='font-size:13px'>for statistical analysis</span>"]
+            EVAL -- WRITE --> RES
+        end
+
+        XAI["<b>Explanation component</b><br/><span style='font-size:13px'>SHAP · LIME, shared<br/>fitted preprocessing<br/>+ Random Forest</span>"]
+
         DATA --> SPLIT
-        SPLIT -- TRAINING DATA --> TRAIN
-        SPLIT -- "HELD-OUT RECORDS" --> MON
-        SPLIT -- "HELD-OUT RECORDS" --> EXP
-        ART -. "LOAD SAVED ARTEFACTS" .-> ROW
-        DASH <-- "SELECTED RECORD / EXPLANATIONS" --> XAI
-        XAI <-- "SAMPLE RECORDS / EXPLANATIONS" --> EVAL
+        SPLIT -- TRAINING DATA --> OFF
+        SPLIT -- "HELD-OUT<br/>RECORDS" --> MON
+        SPLIT -- "HELD-OUT<br/>RECORDS" --> EXP
+        ART -- LOAD --> MON
+        ART -- LOAD --> EXP
+        ART ~~~ XAI
+        DASH <-- "SELECTED RECORD /<br/>EXPLANATIONS" --> XAI
+        EVAL <-- "SAMPLE RECORDS /<br/>EXPLANATIONS" --> XAI
     end
 
     classDef head fill:#1f2937,stroke:#1f2937,color:#f9fafb
@@ -113,7 +114,6 @@ flowchart TB
     style OFF fill:#f8fafc,stroke:#94a3b8,color:#1f2937
     style ART fill:#f8fafc,stroke:#94a3b8,color:#1f2937
     style MON fill:#f8fafc,stroke:#94a3b8,color:#1f2937
-    style ROW fill:none,stroke:none
     style EXP fill:#f8fafc,stroke:#94a3b8,color:#1f2937
 ```
 
