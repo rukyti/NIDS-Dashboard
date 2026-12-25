@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Dataset files
+/data/raw/
+/data/processed/
+
+# Trained models
+*.joblib
+*.pkl
+
+# Local experiment outputs
+/results/tmp/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
